@@ -12,27 +12,27 @@ Window添加window.srafUtil.event属性
 
 RenderFrameObserver::runScriptAtScriptContextAvailable
 {
-+js_buf+= "Object.defineProperty(Window.prototype,'srafUtil',{value:{},enumerable: false});window.srafUtil.sys={};window.srafUtil.event={};";
-+      render_frame()->ExecuteJavaScript(base::UTF8ToUTF16(js_buf));
-+    content::BdSysExt::Install(frame);
-+    content::BdEventExt::Install(frame);
+js_buf+= "Object.defineProperty(Window.prototype,'srafUtil',{value:{},enumerable: false});window.srafUtil.sys={};window.srafUtil.event={};";
+      render_frame()->ExecuteJavaScript(base::UTF8ToUTF16(js_buf));
+    content::BdSysExt::Install(frame);
+    content::BdEventExt::Install(frame);
 }
 
 BdEventExt cpp模块
 Install到js上下文中
 
-+void BdEventExt::Install(blink::WebLocalFrame* frame) {
-+  gframe = frame;
-+  v8::Isolate* isolate = blink::mainThreadIsolate();
-+  v8::HandleScope handle_scope(isolate);
-+  v8::Handle<v8::Context> context = frame->mainWorldScriptContext();
-+  v8::Context::Scope context_scope(context);
-+
-+v8::Handle<v8::Object> srafUtil = v8::Handle<v8::Object>::Cast(context->Global()->Get(v8::String::NewFromUtf8(isolate, "srafUtil")));
-+
-+v8::Handle<v8::Object> util_event = v8::Handle<v8::Object>::Cast(srafUtil->Get(v8::String::NewFromUtf8(isolate, "event")));
+void BdEventExt::Install(blink::WebLocalFrame* frame) {
+  gframe = frame;
+  v8::Isolate* isolate = blink::mainThreadIsolate();
+  v8::HandleScope handle_scope(isolate);
+  v8::Handle<v8::Context> context = frame->mainWorldScriptContext();
+  v8::Context::Scope context_scope(context);
+
+v8::Handle<v8::Object> srafUtil = v8::Handle<v8::Object>::Cast(context->Global()->Get(v8::String::NewFromUtf8(isolate, "srafUtil")));
+
+v8::Handle<v8::Object> util_event = v8::Handle<v8::Object>::Cast(srafUtil->Get(v8::String::NewFromUtf8(isolate, "event")));
 util_event->SetAccessor(gin::StringToSymbol(isolate, "io"), propGetter, propSetter);
-+}
+}
 
 保存js设置的事件监听回调函数
 Map <函数名，回调函数>
